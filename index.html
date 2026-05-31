@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Velora — Briefing de Marca</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #EEF0F5;
+  --white: #FFFFFF;
+  --blue: #1C3FD4;
+  --text: #111318;
+  --muted: #8A8FA3;
+  --border: #E2E5EE;
+  --input-bg: #F4F5F8;
+  --label: #9096AB;
+  --step-inactive: #CDD0DC;
+  --step-inactive-text: #A0A5B8;
+}
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; font-size: 15px; min-height: 100vh; }
+
+.hero { text-align: center; padding: 56px 24px 40px; max-width: 700px; margin: 0 auto; }
+.hero-badge { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text); background: var(--white); border: 1px solid var(--border); border-radius: 100px; padding: 7px 18px; margin-bottom: 32px; }
+.hero-badge::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--blue); flex-shrink: 0; }
+.hero-title { font-family: 'Playfair Display', serif; font-size: clamp(28px, 5vw, 44px); font-weight: 700; line-height: 1.2; color: var(--text); margin-bottom: 20px; }
+.hero-title em { font-style: italic; color: var(--blue); }
+.hero-desc { font-size: 16px; font-weight: 400; color: var(--muted); line-height: 1.65; max-width: 520px; margin: 0 auto; }
+
+.stepper { display: flex; align-items: flex-start; justify-content: center; gap: 0; margin: 44px auto 0; max-width: 580px; padding: 0 24px; }
+.step-item { display: flex; flex-direction: column; align-items: center; gap: 8px; flex: 1; position: relative; }
+.step-item:not(:last-child)::after { content: ''; position: absolute; top: 19px; left: calc(50% + 20px); right: calc(-50% + 20px); height: 1.5px; background: var(--step-inactive); z-index: 0; }
+.step-item.done:not(:last-child)::after { background: var(--blue); }
+.step-circle { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; background: var(--white); border: 1.5px solid var(--step-inactive); color: var(--step-inactive-text); position: relative; z-index: 1; transition: all 0.25s; }
+.step-item.active .step-circle { background: var(--blue); border-color: var(--blue); color: #fff; box-shadow: 0 0 0 4px rgba(28,63,212,0.14); }
+.step-item.done .step-circle { background: var(--blue); border-color: var(--blue); color: #fff; }
+.step-name { font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--step-inactive-text); transition: color 0.25s; }
+.step-item.active .step-name { color: var(--blue); }
+.step-item.done .step-name { color: var(--muted); }
+
+.main { max-width: 700px; margin: 0 auto; padding: 32px 20px 80px; }
+.step { display: none; }
+.step.active { display: block; }
+
+.card { background: var(--white); border-radius: 18px; border: 1px solid var(--border); overflow: hidden; margin-bottom: 16px; }
+.card-head { padding: 22px 28px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; gap: 16px; }
+.card-icon { width: 40px; height: 40px; border-radius: 10px; background: #EEF1FB; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+.card-icon svg { width: 20px; height: 20px; stroke: var(--blue); fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.card-head-text h3 { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.card-head-text p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.card-body { padding: 24px 28px; }
+
+.field-group { margin-bottom: 24px; }
+.field-group:last-child { margin-bottom: 0; }
+.group-label { font-size: 10px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--label); margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+.field { margin-bottom: 16px; }
+.field:last-child { margin-bottom: 0; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+label { display: block; font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 8px; }
+label .hint { font-weight: 400; color: var(--muted); font-size: 13px; }
+input[type="text"], textarea { width: 100%; font-family: 'Inter', sans-serif; font-size: 14px; color: var(--text); background: var(--input-bg); border: 1px solid transparent; border-radius: 10px; padding: 12px 14px; outline: none; transition: border-color 0.18s, background 0.18s; -webkit-appearance: none; }
+input[type="text"]:focus, textarea:focus { border-color: var(--blue); background: var(--white); }
+input::placeholder, textarea::placeholder { color: var(--muted); }
+textarea { resize: vertical; min-height: 88px; line-height: 1.55; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { padding: 9px 16px; border-radius: 100px; font-size: 13px; font-weight: 400; border: 1px solid var(--border); background: var(--input-bg); color: var(--muted); cursor: pointer; transition: all 0.16s; user-select: none; -webkit-tap-highlight-color: transparent; }
+.chip:hover { border-color: rgba(28,63,212,0.3); color: var(--text); }
+.chip.on { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 500; }
+
+.color-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.col-opt { width: 36px; height: 36px; border-radius: 50%; cursor: pointer; border: 2.5px solid transparent; transition: transform 0.16s; flex-shrink: 0; }
+.col-opt:hover { transform: scale(1.1); }
+.col-opt.on { box-shadow: 0 0 0 2px var(--white), 0 0 0 4px var(--blue); transform: scale(1.08); }
+
+.nav { display: flex; align-items: center; justify-content: space-between; margin-top: 24px; }
+.btn-back { font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 500; color: var(--muted); background: transparent; border: 1px solid var(--border); border-radius: 10px; padding: 12px 24px; cursor: pointer; transition: all 0.16s; }
+.btn-back:hover { color: var(--text); border-color: var(--muted); }
+.btn-next { font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600; color: #fff; background: var(--blue); border: none; border-radius: 10px; padding: 13px 32px; cursor: pointer; transition: opacity 0.16s, transform 0.12s; }
+.btn-next:hover { opacity: 0.88; }
+.btn-next:active { transform: scale(0.98); }
+.btn-only { margin-left: auto; }
+
+.success-screen { display: none; text-align: center; padding: 60px 0; }
+.success-screen.active { display: block; }
+.success-icon { width: 72px; height: 72px; background: #EEF1FB; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px; }
+.success-icon svg { width: 32px; height: 32px; stroke: var(--blue); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.success-title { font-family: 'Playfair Display', serif; font-size: 40px; font-weight: 700; color: var(--text); margin-bottom: 10px; }
+.success-title em { font-style: italic; color: var(--blue); }
+.success-sub { font-size: 15px; color: var(--muted); line-height: 1.65; max-width: 380px; margin: 0 auto 32px; }
+.btn-wpp { display: inline-flex; align-items: center; gap: 10px; background: #25D366; color: #fff; font-family: 'Inter', sans-serif; font-size: 15px; font-weight: 600; padding: 15px 32px; border-radius: 12px; text-decoration: none; transition: opacity 0.16s; }
+.btn-wpp:hover { opacity: 0.88; }
+.btn-wpp svg { width: 20px; height: 20px; fill: #fff; flex-shrink: 0; }
+.footer-note { margin-top: 20px; font-size: 12px; color: rgba(138,143,163,0.5); letter-spacing: 0.06em; }
+
+@media (max-width: 500px) {
+  .field-row { grid-template-columns: 1fr; }
+  .card-head, .card-body { padding-left: 20px; padding-right: 20px; }
+  .step-name { font-size: 9px; }
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-badge">Briefing de marca</div>
+  <h1 class="hero-title">Vamos construir<br>a Velora do <em>jeito certo</em></h1>
+  <p class="hero-desc">Esse formulario garante que o Gustavo entenda cada detalhe antes de criar qualquer coisa. Leva em torno de 5 minutos.</p>
+  <div class="stepper" id="stepper">
+    <div class="step-item active" id="si0"><div class="step-circle">1</div><div class="step-name">Nome</div></div>
+    <div class="step-item" id="si1"><div class="step-circle">2</div><div class="step-name">Produto</div></div>
+    <div class="step-item" id="si2"><div class="step-circle">3</div><div class="step-name">Marca</div></div>
+    <div class="step-item" id="si3"><div class="step-circle">4</div><div class="step-name">Visual</div></div>
+    <div class="step-item" id="si4"><div class="step-circle">5</div><div class="step-name">Revisao</div></div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- STEP 1 -->
+  <div class="step active" id="step0">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-icon"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+        <div class="card-head-text"><h3>O nome da marca</h3><p>Vamos confirmar o nome e entender a historia por tras da Velora.</p></div>
+      </div>
+      <div class="card-body">
+        <div class="field-group">
+          <div class="group-label">Confirmacao</div>
+          <div class="field">
+            <label>Voce gosta do nome Velora?</label>
+            <div class="chips">
+              <div class="chip on" onclick="clickOpt(this,'nome')">Sim, adorei</div>
+              <div class="chip" onclick="clickOpt(this,'nome')">Gosto mas tenho duvida</div>
+              <div class="chip" onclick="clickOpt(this,'nome')">Quero ver outras opcoes</div>
+            </div>
+          </div>
+          <div class="field" style="margin-top:14px;">
+            <label>Tem algum outro nome que voce pensou? <span class="hint">(opcional)</span></label>
+            <input type="text" id="outro_nome" placeholder="Pode ser uma palavra, uma ideia, qualquer coisa...">
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="group-label">Historia</div>
+          <div class="field">
+            <label>Como surgiu a ideia da Velora?</label>
+            <textarea id="historia" placeholder="Ex: eu e minha mae sempre quis ter uma loja, ai..."></textarea>
+          </div>
+          <div class="field">
+            <label>Por que voce escolheu o mercado fitness?</label>
+            <textarea id="motivacao" placeholder="O que te conecta com esse segmento?"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="nav"><button class="btn-next btn-only" onclick="goTo(1)">Continuar</button></div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="step" id="step1">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+        <div class="card-head-text"><h3>Publico e produto</h3><p>Me conta sobre quem vai comprar e o que voce vai vender.</p></div>
+      </div>
+      <div class="card-body">
+        <div class="field-group">
+          <div class="group-label">Clientes</div>
+          <div class="field-row">
+            <div class="field">
+              <label>Faixa de idade principal</label>
+              <div class="chips" style="flex-direction:column;align-items:flex-start;">
+                <div class="chip on" onclick="clickOpt(this,'idade')">20 a 35 anos</div>
+                <div class="chip" onclick="clickOpt(this,'idade')">30 a 45 anos</div>
+                <div class="chip" onclick="clickOpt(this,'idade')">Todas as idades</div>
+              </div>
+            </div>
+            <div class="field">
+              <label>Ticket medio das pecas</label>
+              <div class="chips" style="flex-direction:column;align-items:flex-start;">
+                <div class="chip" onclick="clickOpt(this,'preco')">Ate R$100</div>
+                <div class="chip on" onclick="clickOpt(this,'preco')">R$150 a R$300</div>
+                <div class="chip" onclick="clickOpt(this,'preco')">Acima de R$300</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="group-label">Produtos</div>
+          <div class="field">
+            <label>Pecas que vai vender primeiro <span class="hint">(pode marcar mais de uma)</span></label>
+            <div class="chips">
+              <div class="chip on" onclick="toggleChip(this)">Legging</div>
+              <div class="chip on" onclick="toggleChip(this)">Top / Cropped</div>
+              <div class="chip" onclick="toggleChip(this)">Shorts</div>
+              <div class="chip" onclick="toggleChip(this)">Conjunto completo</div>
+              <div class="chip" onclick="toggleChip(this)">Camiseta</div>
+              <div class="chip" onclick="toggleChip(this)">Fitness para o dia a dia</div>
+            </div>
+          </div>
+          <div class="field" style="margin-top:14px;">
+            <label>Tem algum diferencial do produto? <span class="hint">(opcional)</span></label>
+            <input type="text" id="diferencial" placeholder="Ex: modelagem especial, tecido nacional, plus size...">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="nav">
+      <button class="btn-back" onclick="goTo(0)">Voltar</button>
+      <button class="btn-next" onclick="goTo(2)">Continuar</button>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="step" id="step2">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M3 21a9 9 0 0118 0"/></svg></div>
+        <div class="card-head-text"><h3>A alma da marca</h3><p>Isso define o tom de tudo: comunicacao, foto, copy e identidade visual.</p></div>
+      </div>
+      <div class="card-body">
+        <div class="field-group">
+          <div class="group-label">Personalidade</div>
+          <div class="field">
+            <label>Se a Velora fosse uma pessoa, ela seria</label>
+            <div class="chips">
+              <div class="chip" onclick="clickOpt(this,'persona')">Elegante e discreta</div>
+              <div class="chip on" onclick="clickOpt(this,'persona')">Confiante e vibrante</div>
+              <div class="chip" onclick="clickOpt(this,'persona')">Descolada e jovem</div>
+              <div class="chip" onclick="clickOpt(this,'persona')">Forte e determinada</div>
+              <div class="chip" onclick="clickOpt(this,'persona')">Natural e autentica</div>
+              <div class="chip" onclick="clickOpt(this,'persona')">Sexy e poderosa</div>
+            </div>
+          </div>
+          <div class="field" style="margin-top:14px;">
+            <label>Palavras que definem a Velora <span class="hint">(escolhe ate 3)</span></label>
+            <div class="chips" id="palavras-chips">
+              <div class="chip" onclick="toggleChip(this)">Forca</div>
+              <div class="chip" onclick="toggleChip(this)">Leveza</div>
+              <div class="chip on" onclick="toggleChip(this)">Movimento</div>
+              <div class="chip" onclick="toggleChip(this)">Empoderamento</div>
+              <div class="chip" onclick="toggleChip(this)">Estilo</div>
+              <div class="chip on" onclick="toggleChip(this)">Feminilidade</div>
+              <div class="chip" onclick="toggleChip(this)">Atitude</div>
+              <div class="chip" onclick="toggleChip(this)">Conforto</div>
+              <div class="chip" onclick="toggleChip(this)">Autoconfianca</div>
+              <div class="chip" onclick="toggleChip(this)">Energia</div>
+            </div>
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="group-label">Referencias</div>
+          <div class="field">
+            <label>Tem alguma marca que voce admira visualmente? <span class="hint">(nao precisa ser fitness)</span></label>
+            <input type="text" id="ref_marca" placeholder="Ex: Lululemon, Farm, Anitta, qualquer coisa que voce acha bonito...">
+          </div>
+          <div class="field" style="margin-top:14px;">
+            <label>O que voce nao quer que a Velora pareca? <span class="hint">(pode marcar mais de um)</span></label>
+            <div class="chips" id="naoquero-chips">
+              <div class="chip on" onclick="toggleChip(this)">Infantil</div>
+              <div class="chip" onclick="toggleChip(this)">Seria e corporativa</div>
+              <div class="chip on" onclick="toggleChip(this)">Fria e minimalista demais</div>
+              <div class="chip" onclick="toggleChip(this)">Carregada e poluida</div>
+              <div class="chip" onclick="toggleChip(this)">Igual a outras marcas fitness</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="nav">
+      <button class="btn-back" onclick="goTo(1)">Voltar</button>
+      <button class="btn-next" onclick="goTo(3)">Continuar</button>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="step" id="step3">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg></div>
+        <div class="card-head-text"><h3>Cores e estilo visual</h3><p>Vai ajudar muito na criacao da logo e da identidade completa.</p></div>
+      </div>
+      <div class="card-body">
+        <div class="field-group">
+          <div class="group-label">Tipografia e clima</div>
+          <div class="field-row">
+            <div class="field">
+              <label>Tipo de letra preferida</label>
+              <div class="chips" style="flex-direction:column;align-items:flex-start;">
+                <div class="chip on" onclick="clickOpt(this,'tipo')">Cursiva ou manuscrita</div>
+                <div class="chip" onclick="clickOpt(this,'tipo')">Serifada com estilo</div>
+                <div class="chip" onclick="clickOpt(this,'tipo')">Sans-serif moderna</div>
+                <div class="chip" onclick="clickOpt(this,'tipo')">Mistura de estilos</div>
+              </div>
+            </div>
+            <div class="field">
+              <label>Clima visual da marca</label>
+              <div class="chips" style="flex-direction:column;align-items:flex-start;">
+                <div class="chip" onclick="clickOpt(this,'clima')">Minimalista e clean</div>
+                <div class="chip on" onclick="clickOpt(this,'clima')">Cheio de personalidade</div>
+                <div class="chip" onclick="clickOpt(this,'clima')">Retro e vintage</div>
+                <div class="chip" onclick="clickOpt(this,'clima')">Moderno e bold</div>
+                <div class="chip" onclick="clickOpt(this,'clima')">Delicado e feminino</div>
+                <div class="chip" onclick="clickOpt(this,'clima')">Impactante e forte</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="group-label">Cores</div>
+          <div class="field">
+            <label>Cores que combinam com a Velora <span class="hint">(clica nas que voce curte)</span></label>
+            <div class="color-row">
+              <div class="col-opt on" style="background:#C0392B;" onclick="this.classList.toggle('on')" title="Vermelho"></div>
+              <div class="col-opt" style="background:#E91E8C;" onclick="this.classList.toggle('on')" title="Pink forte"></div>
+              <div class="col-opt on" style="background:#F48FB1;" onclick="this.classList.toggle('on')" title="Rosa suave"></div>
+              <div class="col-opt" style="background:#FF6B35;" onclick="this.classList.toggle('on')" title="Laranja"></div>
+              <div class="col-opt" style="background:#8B5CF6;" onclick="this.classList.toggle('on')" title="Roxo"></div>
+              <div class="col-opt" style="background:#A47FC0;" onclick="this.classList.toggle('on')" title="Lilas"></div>
+              <div class="col-opt" style="background:#1C1018;" onclick="this.classList.toggle('on')" title="Preto quente"></div>
+              <div class="col-opt" style="background:#FDF8F5;border:1.5px solid #ddd;" onclick="this.classList.toggle('on')" title="Off-white creme"></div>
+              <div class="col-opt" style="background:#FFD6CC;" onclick="this.classList.toggle('on')" title="Salmao suave"></div>
+              <div class="col-opt" style="background:#BF8C5A;" onclick="this.classList.toggle('on')" title="Caramelo gold"></div>
+            </div>
+          </div>
+          <div class="field" style="margin-top:16px;">
+            <label>Alguma cor que voce nao quer de jeito nenhum? <span class="hint">(opcional)</span></label>
+            <input type="text" id="cor_nao" placeholder="Ex: verde, amarelo, azul...">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="nav">
+      <button class="btn-back" onclick="goTo(2)">Voltar</button>
+      <button class="btn-next" onclick="goTo(4)">Continuar</button>
+    </div>
+  </div>
+
+  <!-- STEP 5 -->
+  <div class="step" id="step4">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-icon"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div>
+        <div class="card-head-text"><h3>Lancamento e revisao</h3><p>Ultimas perguntas. Pode falar a vontade aqui.</p></div>
+      </div>
+      <div class="card-body">
+        <div class="field-group">
+          <div class="group-label">Lancamento</div>
+          <div class="field-row">
+            <div class="field">
+              <label>Quando lancar o Instagram?</label>
+              <div class="chips" style="flex-direction:column;align-items:flex-start;">
+                <div class="chip" onclick="clickOpt(this,'prazo')">O quanto antes</div>
+                <div class="chip on" onclick="clickOpt(this,'prazo')">1 a 2 meses</div>
+                <div class="chip" onclick="clickOpt(this,'prazo')">3 a 6 meses</div>
+                <div class="chip" onclick="clickOpt(this,'prazo')">Sem pressa ainda</div>
+              </div>
+            </div>
+            <div class="field">
+              <label>O que voce precisa agora?</label>
+              <div class="chips" style="flex-direction:column;align-items:flex-start;" id="escopo-chips">
+                <div class="chip on" onclick="toggleChip(this)">Logo e identidade visual</div>
+                <div class="chip on" onclick="toggleChip(this)">Templates de feed e stories</div>
+                <div class="chip" onclick="toggleChip(this)">Nome do perfil e bio</div>
+                <div class="chip" onclick="toggleChip(this)">Site ou link na bio</div>
+                <div class="chip" onclick="toggleChip(this)">Embalagem e etiqueta</div>
+              </div>
+            </div>
+          </div>
+          <div class="field" style="margin-top:14px;">
+            <label>Ja pensou em algum @ para o Instagram? <span class="hint">(opcional)</span></label>
+            <input type="text" id="instagram" placeholder="@velora.fit, @velora.br, @velorafitness...">
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="group-label">Observacoes finais</div>
+          <div class="field">
+            <label>Tem algo que nao foi perguntado e voce acha importante?</label>
+            <textarea id="livre" style="min-height:110px;" placeholder="Uma historia, uma inspiracao, como voce imagina o feed, o que essa marca significa pra voce e pra sua mae..."></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="nav">
+      <button class="btn-back" onclick="goTo(3)">Voltar</button>
+      <button class="btn-next" onclick="submitBriefing()">Enviar pro Gustavo</button>
+    </div>
+  </div>
+
+  <!-- SUCCESS -->
+  <div class="success-screen" id="success">
+    <div class="success-icon"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+    <div class="success-title">Tudo <em>pronto</em>, Bel!</div>
+    <div class="success-sub">Clica no botao abaixo para mandar o briefing direto pro WhatsApp do Gustavo, ja com tudo formatado e organizado.</div>
+    <a href="#" id="wpp-link" class="btn-wpp" target="_blank">
+      <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M11.999 0C5.373 0 0 5.373 0 12c0 2.117.554 4.104 1.523 5.832L.054 23.25c-.077.29.179.548.47.472l5.522-1.447A11.944 11.944 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 11.999 0zm.001 21.818a9.824 9.824 0 01-5.011-1.371l-.36-.213-3.724.977.995-3.633-.233-.374A9.817 9.817 0 012.182 12c0-5.419 4.399-9.818 9.818-9.818 5.42 0 9.818 4.399 9.818 9.818 0 5.42-4.398 9.818-9.818 9.818z"/></svg>
+      Enviar pelo WhatsApp
+    </a>
+    <div class="footer-note">velora.fit · briefing de marca · 2026</div>
+  </div>
+
+</div>
+
+<script>
+let cur = 0;
+const total = 5;
+
+function goTo(n) {
+  document.getElementById('step' + cur).classList.remove('active');
+  cur = n;
+  document.getElementById('step' + cur).classList.add('active');
+  updateStepper();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateStepper() {
+  for (let i = 0; i < total; i++) {
+    var si = document.getElementById('si' + i);
+    si.classList.remove('active', 'done');
+    if (i === cur) si.classList.add('active');
+    else if (i < cur) si.classList.add('done');
+  }
+}
+
+function clickOpt(el, group) {
+  var all = document.querySelectorAll('.chip[onclick*="clickOpt"][onclick*="' + group + '"]');
+  all.forEach(function(c) { c.classList.remove('on'); });
+  el.classList.add('on');
+}
+
+function toggleChip(el) {
+  el.classList.toggle('on');
+}
+
+function getByGroup(group) {
+  var result = [];
+  document.querySelectorAll('.chip[onclick*="clickOpt"][onclick*="' + group + '"].on').forEach(function(c) {
+    result.push(c.textContent.trim());
+  });
+  return result.length ? result.join(', ') : 'Nao respondido';
+}
+
+function getToggledIn(containerId) {
+  var result = [];
+  document.querySelectorAll('#' + containerId + ' .chip.on').forEach(function(c) {
+    result.push(c.textContent.trim());
+  });
+  return result.length ? result.join(', ') : 'Nao selecionado';
+}
+
+function getAllToggled() {
+  var result = [];
+  document.querySelectorAll('.chip[onclick="toggleChip(this)"].on').forEach(function(c) {
+    result.push(c.textContent.trim());
+  });
+  return result;
+}
+
+function getColors() {
+  var result = [];
+  document.querySelectorAll('.col-opt.on').forEach(function(c) {
+    result.push(c.getAttribute('title'));
+  });
+  return result.length ? result.join(', ') : 'Nao selecionado';
+}
+
+function val(id) {
+  var el = document.getElementById(id);
+  return el && el.value.trim() ? el.value.trim() : 'Nao respondido';
+}
+
+function submitBriefing() {
+  var pecas = getToggledIn('step1');
+  var palavras = getToggledIn('palavras-chips');
+  var naoquero = getToggledIn('naoquero-chips');
+  var escopo = getToggledIn('escopo-chips');
+
+  var lines = [
+    'BRIEFING VELORA FITNESS',
+    '',
+    '1. NOME E HISTORIA',
+    'Nome Velora: ' + getByGroup('nome'),
+    'Outro nome: ' + val('outro_nome'),
+    'Historia da marca: ' + val('historia'),
+    'Por que fitness: ' + val('motivacao'),
+    '',
+    '2. PUBLICO E PRODUTO',
+    'Faixa de idade: ' + getByGroup('idade'),
+    'Ticket medio: ' + getByGroup('preco'),
+    'Pecas iniciais: ' + pecas,
+    'Diferencial: ' + val('diferencial'),
+    '',
+    '3. PERSONALIDADE DA MARCA',
+    'Perfil: ' + getByGroup('persona'),
+    'Palavras-chave: ' + palavras,
+    'Referencia visual: ' + val('ref_marca'),
+    'Nao quer parecer: ' + naoquero,
+    '',
+    '4. VISUAL E CORES',
+    'Tipografia: ' + getByGroup('tipo'),
+    'Clima visual: ' + getByGroup('clima'),
+    'Cores escolhidas: ' + getColors(),
+    'Cores que nao quer: ' + val('cor_nao'),
+    '',
+    '5. LANCAMENTO',
+    'Prazo: ' + getByGroup('prazo'),
+    'Escopo: ' + escopo,
+    'Instagram: ' + val('instagram'),
+    'Observacoes: ' + val('livre')
+  ];
+
+  var msg = lines.join('\n');
+  document.getElementById('wpp-link').href = 'https://wa.me/5561981765590?text=' + encodeURIComponent(msg);
+  document.getElementById('step' + cur).classList.remove('active');
+  document.getElementById('stepper').style.opacity = '0.3';
+  document.getElementById('stepper').style.pointerEvents = 'none';
+  document.getElementById('success').classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
